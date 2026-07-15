@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Luminary — AI-Powered Stock Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0A0F1E;
+    --slate: #1E2D4A;
+    --slate-light: #243552;
+    --gold: #F0B429;
+    --gold-dim: #C99620;
+    --white: #F5F7FA;
+    --gray: #8A94A6;
+    --gray-dim: #4A5568;
+    --green: #22C55E;
+    --red: #EF4444;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(240,180,41,0.08);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+
+  .logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--gold);
+    color: var(--navy) !important;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-weight: 600 !important;
+    transition: background 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--gold-dim) !important; color: var(--navy) !important; }
+
+  /* TICKER */
+  .ticker-wrap {
+    position: fixed;
+    top: 73px;
+    left: 0; right: 0;
+    z-index: 99;
+    background: var(--slate);
+    border-bottom: 1px solid rgba(240,180,41,0.15);
+    overflow: hidden;
+    height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker-label {
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0 14px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ticker-track {
+    display: flex;
+    animation: ticker 40s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 28px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--white);
+    border-right: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .ticker-item .sym { color: var(--gray); font-size: 0.7rem; }
+  .ticker-item .up { color: var(--green); }
+  .ticker-item .down { color: var(--red); }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    padding: 180px 60px 100px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(240,180,41,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(30,45,74,0.8) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(240,180,41,0.1);
+    border: 1px solid rgba(240,180,41,0.2);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    color: var(--white);
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--gray);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-dim);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(240,180,41,0.25);
+  }
+
+  .btn-ghost {
+    color: var(--white);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .btn-ghost:hover { opacity: 1; }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 52px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .stat-item { }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-top: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  /* DASHBOARD MOCKUP */
+  .hero-visual {
+    position: relative;
+    z-index: 1;
+  }
+
+  .dashboard-card {
+    background: var(--slate);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .dash-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gray);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .dash-badge {
+    background: rgba(34,197,94,0.15);
+    color: var(--green);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .ai-summary {
+    background: rgba(240,180,41,0.06);
+    border: 1px solid rgba(240,180,41,0.15);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .ai-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-label::before {
+    content: '◆';
+    font-size: 0.5rem;
+  }
+
+  .ai-text {
+    font-size: 0.82rem;
+    color: var(--white);
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  .stock-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .stock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s;
+  }
+
+  .stock-row:hover { background: rgba(255,255,255,0.06); }
+
+  .stock-left { display: flex; align-items: center; gap: 12px; }
+
+  .stock-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--slate-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+
+  .stock-name { font-size: 0.85rem; font-weight: 600; color: var(--white); }
+  .stock-sector { font-size: 0.7rem; color: var(--gray); }
+
+  .stock-right { text-align: right; }
+  .stock-price { font-size: 0.85rem; font-weight: 600; color: var(--white); font-variant-numeric: tabular-nums; }
+  .stock-change-up { font-size: 0.75rem; color: var(--green); font-weight: 500; }
+  .stock-change-down { font-size: 0.75rem; color: var(--red); font-weight: 500; }
+
+  /* Mini sparkline */
+  .mini-chart { margin: 20px 0 0; }
+  .chart-label { font-size: 0.7rem; color: var(--gray); margin-bottom: 8px; letter-spacing: 0.05em; }
+
+  .sparkline-wrap { position: relative; height: 60px; }
+  .sparkline-wrap svg { width: 100%; height: 100%; }
+
+  /* FLOATING CARD */
+  .float-card {
+    position: absolute;
+    bottom: -20px;
+    left: -40px;
+    background: var(--slate-light);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    min-width: 180px;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .float-label { font-size: 0.65rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .float-val { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--green); }
+  .float-sub { font-size: 0.7rem; color: var(--gray); margin-top: 2px; }
+
+  /* FEATURES */
+  .section {
+    padding: 100px 60px;
+  }
+
+  .section-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    color: var(--gray);
+    font-size: 1.05rem;
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 60px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: var(--slate);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 32px;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(240,180,41,0.2);
+    transform: translateY(-4px);
+  }
+
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 48px; height: 48px;
+    background: rgba(240,180,41,0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+  }
+
+  .feature-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--white);
+  }
+
+  .feature-desc {
+    font-size: 0.875rem;
+    color: var(--gray);
+    line-height: 1.65;
+  }
+
+  /* SCREENER SECTION */
+  .screener-section {
+    padding: 100px 60px;
+    background: var(--slate);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .screener-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .screener-mockup {
+    background: var(--navy);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .screener-topbar {
+    background: var(--slate-light);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .screener-dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; }
+  .dot-y { background: #FFBD2E; }
+  .dot-g { background: #28C840; }
+
+  .screener-search {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    color: var(--gray);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .screener-body { padding: 20px; }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .filter-chip {
+    background: rgba(240,180,41,0.1);
+    border: 1px solid rgba(240,180,41,0.2);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 0.7rem;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .filter-chip.inactive {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.08);
+    color: var(--gray);
+  }
+
+  .screener-table { width: 100%; border-collapse: collapse; }
+
+  .screener-table th {
+    text-align: left;
+    font-size: 0.65rem;
+    color: var(--gray-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .screener-table td {
+    padding: 10px;
+    font-size: 0.78rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .screener-table td:first-child { font-weight: 600; color: var(--white); }
+  .screener-table td { color: var(--gray); }
+  .screener-table .pos { color: var(--green); }
+  .screener-table .neg { color: var(--red); }
+
+  /* PRICING */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .price-card {
+    background: var(--slate);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 36px;
+    position: relative;
+  }
+
+  .price-card.featured {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, var(--slate) 0%, rgba(240,180,41,0.05) 100%);
+  }
+
+  .price-badge {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 16px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  .price-tier {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .price-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .price-num sup { font-size: 1.2rem; vertical-align: top; margin-top: 6px; }
+  .price-period { font-size: 0.8rem; color: var(--gray); margin-bottom: 28px; }
+
+  .price-features { list-style: none; margin-bottom: 32px; }
+
+  .price-features li {
+    font-size: 0.875rem;
+    color: var(--gray);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .price-features li::before {
+    content: '✓';
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .price-features li.dim { opacity: 0.4; }
+  .price-features li.dim::before { content: '—'; color: var(--gray); }
+
+  .btn-price {
+    display: block;
+    text-align: center;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-price.primary {
+    background: var(--gold);
+    color: var(--navy);
+  }
+
+  .btn-price.primary:hover {
+    background: var(--gold-dim);
+    box-shadow: 0 8px 24px rgba(240,180,41,0.25);
+  }
+
+  .btn-price.outline {
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--white);
+  }
+
+  .btn-price.outline:hover {
+    border-color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 100px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(240,180,41,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    margin-bottom: 20px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cta-section p {
+    color: var(--gray);
+    font-size: 1.05rem;
+    margin-bottom: 40px;
+  }
+
+  .email-capture {
+    display: flex;
+    gap: 12px;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .email-capture input {
+    flex: 1;
+    background: var(--slate);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-capture input::placeholder { color: var(--gray); }
+  .email-capture input:focus { border-color: rgba(240,180,41,0.4); }
+
+  .email-capture button {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 8px;
+    padding: 14px 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .email-capture button:hover { background: var(--gold-dim); }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .footer-logo span { color: var(--gold); }
+
+  .footer-copy {
+    font-size: 0.8rem;
+    color: var(--gray-dim);
+  }
+
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-size: 0.8rem;
+    color: var(--gray);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--white); }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 140px 24px 60px; gap: 40px; }
+    .float-card { display: none; }
+    .section, .screener-section, .cta-section { padding: 60px 24px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .screener-grid { grid-template-columns: 1fr; gap: 40px; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 20px; text-align: center; padding: 32px 24px; }
+    .email-capture { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Lumin<span>ary</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#screener">Screener</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#cta" class="nav-cta">Get Early Access</a></li>
+  </ul>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-label">LIVE</div>
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">AI-Powered Market Intelligence</div>
+    <h1>Invest like you <em>actually</em> know what's happening</h1>
+    <p class="hero-sub">Luminary combines a professional-grade stock screener with real-time AI analysis — so you spend less time reading noise and more time making moves.</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">Start for free</a>
+      <a href="#features" class="btn-ghost">See how it works →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">12K+</div>
+        <div class="stat-label">Stocks screened</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">94%</div>
+        <div class="stat-label">AI accuracy score</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">Real-time</div>
+        <div class="stat-label">Market data</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="dashboard-card">
+      <div class="dash-header">
+        <div class="dash-title">Portfolio Overview</div>
+        <div class="dash-badge">● Live</div>
+      </div>
+
+      <div class="ai-summary">
+        <div class="ai-label">AI Market Summary</div>
+        <div class="ai-text">Semiconductor sector showing strength today on strong NVDA guidance. Your AI exposure is up 3.2% — consider diversifying into healthcare as XLV lags. Fed language remains hawkish; bond positions stable.</div>
+      </div>
+
+      <div class="stock-list">
+        <div class="stock-row">
+          <div class="stock-left">
+            <div class="stock-icon">NVDA</div>
+            <div>
+              <div class="stock-name">NVIDIA</div>
+              <div class="stock-sector">Semiconductors</div>
+            </div>
+          </div>
+          <div class="stock-right">
+            <div class="stock-price">$134.52</div>
+            <div class="stock-change-up">▲ +3.41%</div>
+          </div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-left">
+            <div class="stock-icon">GOOGL</div>
+            <div>
+              <div class="stock-name">Alphabet</div>
+              <div class="stock-sector">Technology</div>
+            </div>
+          </div>
+          <div class="stock-right">
+            <div class="stock-price">$178.90</div>
+            <div class="stock-change-up">▲ +1.28%</div>
+          </div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-left">
+            <div class="stock-icon">VOO</div>
+            <div>
+              <div class="stock-name">Vanguard S&P 500</div>
+              <div class="stock-sector">ETF</div>
+            </div>
+          </div>
+          <div class="stock-right">
+            <div class="stock-price">$521.14</div>
+            <div class="stock-change-up">▲ +0.74%</div>
+          </div>
+        </div>
+        <div class="stock-row">
+          <div class="stock-left">
+            <div class="stock-icon">WMT</div>
+            <div>
+              <div class="stock-name">Walmart</div>
+              <div class="stock-sector">Consumer Staples</div>
+            </div>
+          </div>
+          <div class="stock-right">
+            <div class="stock-price">$94.17</div>
+            <div class="stock-change-down">▼ −0.32%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-chart">
+        <div class="chart-label">PORTFOLIO VALUE · 30D</div>
+        <div class="sparkline-wrap">
+          <svg viewBox="0 0 400 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22C55E" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,50 L20,45 L40,42 L60,38 L80,40 L100,35 L120,30 L140,28 L160,32 L180,25 L200,22 L220,18 L240,20 L260,15 L280,12 L300,8 L320,10 L340,6 L360,4 L380,3 L400,1" fill="none" stroke="#22C55E" stroke-width="2"/>
+            <path d="M0,50 L20,45 L40,42 L60,38 L80,40 L100,35 L120,30 L140,28 L160,32 L180,25 L200,22 L220,18 L240,20 L260,15 L280,12 L300,8 L320,10 L340,6 L360,4 L380,3 L400,1 L400,60 L0,60Z" fill="url(#sparkGrad)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="float-card">
+      <div class="float-label">Portfolio return</div>
+      <div class="float-val">+55.2%</div>
+      <div class="float-sub">vs. S&P 500 +18.4%</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-eyebrow">What Luminary does</div>
+  <h2 class="section-title">Every edge, in one place</h2>
+  <p class="section-sub">Built for investors who take their portfolio seriously but don't have all day to stare at charts.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">◆</div>
+      <div class="feature-title">AI Market Briefings</div>
+      <p class="feature-desc">Every morning, get a plain-English summary of what moved overnight, what it means for your holdings, and what to watch today. No noise, no filler.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⬡</div>
+      <div class="feature-title">Smart Stock Screener</div>
+      <p class="feature-desc">Filter 12,000+ stocks and ETFs by fundamentals, momentum, sector, analyst ratings, and more. Save custom screens and get alerted when stocks match your criteria.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">◎</div>
+      <div class="feature-title">Portfolio Intelligence</div>
+      <p class="feature-desc">Connect your portfolio and get AI-powered insights on your concentration risk, sector exposure, and rebalancing opportunities — updated in real time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⟁</div>
+      <div class="feature-title">Earnings Tracker</div>
+      <p class="feature-desc">Never miss an earnings date. Get pre-earnings AI summaries, key metrics to watch, and instant post-earnings breakdowns for every company you follow.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">≋</div>
+      <div class="feature-title">Macro & Fed Watch</div>
+      <p class="feature-desc">Track FOMC meetings, rate decisions, CPI data, and economic indicators with plain-language impact analysis. Know what it means for your positions before the market reacts.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⊕</div>
+      <div class="feature-title">Watchlist Alerts</div>
+      <p class="feature-desc">Set price alerts, volume triggers, and AI-powered event alerts. Get notified the moment something material happens to a stock you're watching.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCREENER -->
+<section class="screener-section" id="screener">
+  <div class="screener-grid">
+    <div>
+      <div class="section-eyebrow">Stock Screener</div>
+      <h2 class="section-title">Find your next position in seconds</h2>
+      <p class="section-sub">Screen by P/E ratio, revenue growth, momentum, dividend yield, analyst consensus — or build your own custom filter set and save it.</p>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:14px;">
+        <li style="display:flex; align-items:flex-start; gap:14px; font-size:0.9rem; color:var(--gray);">
+          <span style="color:var(--gold); font-weight:700; flex-shrink:0; margin-top:1px;">01</span>
+          Set your filters — sector, market cap, growth metrics, or technicals
+        </li>
+        <li style="display:flex; align-items:flex-start; gap:14px; font-size:0.9rem; color:var(--gray);">
+          <span style="color:var(--gold); font-weight:700; flex-shrink:0; margin-top:1px;">02</span>
+          Review matching stocks with AI-generated one-line summaries
+        </li>
+        <li style="display:flex; align-items:flex-start; gap:14px; font-size:0.9rem; color:var(--gray);">
+          <span style="color:var(--gold); font-weight:700; flex-shrink:0; margin-top:1px;">03</span>
+          Add to watchlist or get a deep-dive AI report with one click
+        </li>
+      </ul>
+    </div>
+
+    <div class="screener-mockup">
+      <div class="screener-topbar">
+        <div class="screener-dots">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+        </div>
+        <div class="screener-search">Search stocks, ETFs, sectors...</div>
+      </div>
+      <div class="screener-body">
+        <div class="filter-row">
+          <div class="filter-chip">Tech sector</div>
+          <div class="filter-chip">P/E &lt; 30</div>
+          <div class="filter-chip">Rev growth &gt; 15%</div>
+          <div class="filter-chip inactive">+ Add filter</div>
+        </div>
+        <table class="screener-table">
+          <thead>
+            <tr>
+              <th>Ticker</th>
+              <th>Price</th>
+              <th>P/E</th>
+              <th>Rev Growth</th>
+              <th>1M Chg</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AVGO</td>
+              <td>188.42</td>
+              <td>27.4</td>
+              <td>+24.1%</td>
+              <td class="pos">+8.3%</td>
+            </tr>
+            <tr>
+              <td>TSM</td>
+              <td>212.60</td>
+              <td>22.8</td>
+              <td>+19.6%</td>
+              <td class="pos">+6.1%</td>
+            </tr>
+            <tr>
+              <td>MSFT</td>
+              <td>441.22</td>
+              <td>29.1</td>
+              <td>+17.3%</td>
+              <td class="pos">+4.7%</td>
+            </tr>
+            <tr>
+              <td>WMT</td>
+              <td>94.17</td>
+              <td>28.6</td>
+              <td>+16.1%</td>
+              <td class="neg">−0.3%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="section-eyebrow">Pricing</div>
+  <h2 class="section-title">Start free, upgrade when ready</h2>
+  <p class="section-sub">No lock-ins. Cancel anytime. Most serious investors move to Pro within the first month.</p>
+
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tier">Free</div>
+      <div class="price-num"><sup>$</sup>0</div>
+      <div class="price-period">forever</div>
+      <ul class="price-features">
+        <li>Basic stock screener</li>
+        <li>5 watchlist stocks</li>
+        <li>Daily market summary</li>
+        <li class="dim">AI portfolio analysis</li>
+        <li class="dim">Unlimited watchlist</li>
+        <li class="dim">Earnings briefings</li>
+      </ul>
+      <a href="#cta" class="btn-price outline">Get started free</a>
+    </div>
+
+    <div class="price-card featured">
+      <div class="price-badge">Most Popular</div>
+      <div class="price-tier">Pro</div>
+      <div class="price-num"><sup>$</sup>19</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li>Full stock screener</li>
+        <li>Unlimited watchlist</li>
+        <li>AI portfolio analysis</li>
+        <li>Earnings briefings</li>
+        <li>Macro & Fed Watch</li>
+        <li>Custom alerts</li>
+      </ul>
+      <a href="#cta" class="btn-price primary">Start Pro free for 14 days</a>
+    </div>
+
+    <div class="price-card">
+      <div class="price-tier">Teams</div>
+      <div class="price-num"><sup>$</sup>49</div>
+      <div class="price-period">per month</div>
+      <ul class="price-features">
+        <li>Everything in Pro</li>
+        <li>Up to 5 team members</li>
+        <li>Shared watchlists</li>
+        <li>API access</li>
+        <li>Priority support</li>
+        <li>Custom reports</li>
+      </ul>
+      <a href="#cta" class="btn-price outline">Contact us</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <h2>The market doesn't wait.<br/>Neither should you.</h2>
+  <p>Join the early access list and get your first month of Pro free.</p>
+  <div class="email-capture">
+    <input type="email" placeholder="Enter your email"/>
+    <button>Get Early Access</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Lumin<span>ary</span></div>
+  <div class="footer-copy">© 2026 Luminary. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Ticker data
+  const tickers = [
+    { sym: 'NVDA', price: '134.52', chg: '+3.41%', up: true },
+    { sym: 'GOOGL', price: '178.90', chg: '+1.28%', up: true },
+    { sym: 'VOO', price: '521.14', chg: '+0.74%', up: true },
+    { sym: 'TSLA', price: '248.37', chg: '+2.15%', up: true },
+    { sym: 'MSFT', price: '441.22', chg: '+0.89%', up: true },
+    { sym: 'WMT', price: '94.17', chg: '−0.32%', up: false },
+    { sym: 'AVGO', price: '188.42', chg: '+1.94%', up: true },
+    { sym: 'TSM', price: '212.60', chg: '+1.07%', up: true },
+    { sym: 'XLV', price: '148.33', chg: '−0.11%', up: false },
+    { sym: 'BND', price: '74.82', chg: '+0.05%', up: true },
+    { sym: 'VTI', price: '268.90', chg: '+0.61%', up: true },
+    { sym: 'NI', price: '31.44', chg: '+0.22%', up: true },
+  ];
+
+  const track = document.getElementById('ticker');
+  // Duplicate for seamless loop
+  [...tickers, ...tickers].forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'ticker-item';
+    el.innerHTML = `<span class="sym">${t.sym}</span> <strong>$${t.price}</strong> <span class="${t.up ? 'up' : 'down'}">${t.chg}</span>`;
+    track.appendChild(el);
+  });
+</script>
+
+</body>
+</html>
